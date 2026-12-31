@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>School lesson creator</title>
+<meta name="claude:search" content="A lesson material maker for school teachers. The teacher enters class, board, medium, subject, book and topic, can attach the book pages, and Claude writes eight items: notes, PPT, MCQs, activities, triggering questions, an animated video script with prompt and steps, flash cards and a cheat sheet. Downloads as Word, PowerPoint and ZIP, or copies ready prompts. Indigo form beside an eight-period timetable grid, with the SASTRA logo on top.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@600;700;800&family=Hind+Madurai:wght@400;600;700&display=swap">
+<style>
+/* School timetable: indigo form panel, yellow for the period in hand, white pages. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13112b);--ink:light-dark(#1b1940,#eceafc);--soft:light-dark(#4f4d73,#b9b6dc);--line:light-dark(#cfccee,#3a3670);--pale:light-dark(#ecebfa,#1f1c47);--blue:light-dark(#2f2484,#beb9ff);--deep:#2f2484;--sun:#ffd95a;--red:light-dark(#b3202a,#ff9a96)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Hind Madurai","Nirmala UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo Thambi 2","Nirmala UI",sans-serif;line-height:1.1;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.4vw,46px);font-weight:800}h2{font-size:clamp(25px,3vw,32px)}p{margin:0}
+.w{max-width:1240px;margin:auto}.band{padding:clamp(24px,3.4vw,44px) max(3vw,16px)}
+button,.btn{font:600 16px/1.2 "Hind Madurai","Nirmala UI",sans-serif;min-height:46px;padding:8px 16px;border:2px solid var(--blue);border-radius:8px;background:none;color:var(--blue);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button.on,.btn.on{background:var(--deep);border-color:var(--deep);color:#fff}button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:17px/1.4 "Hind Madurai","Nirmala UI",sans-serif;width:100%;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.do{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px #1b1940}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.inst{background:#fff;color:#3d3a6b;padding:10px max(3vw,16px)}.inst .w{display:flex;flex-wrap:wrap;gap:6px 30px;align-items:center}
+.inst img{width:clamp(150px,19vw,220px);display:block}.inst b{display:block;font:800 clamp(18px,2.1vw,25px)/1.15 "Baloo Thambi 2",sans-serif;color:#2f2484}.inst p:last-child{margin-left:auto;text-align:right}@media(max-width:700px){.inst p:last-child{margin-left:0;text-align:left}}
+</style>
+<header class="inst"><div class="w"><img id="logo" alt="SASTRA Deemed to be University"><p><b>Content Creation Workshop</b>Srinivasa Ramanujan Centre, SASTRA, Kumbakonam</p><p><b>Prof. B. Santhi</b>shanthi@cse.sastra.edu</p></div></header>
+
+<style>
+.top{background:var(--deep);color:#fff}.top .w{display:grid;gap:26px clamp(24px,4vw,56px)}.top h1+p{margin-top:8px;font-size:18px;color:#e2dfff;max-width:40em}
+#form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:18px}#form label{grid-column:span 6;font-weight:600;font-size:15px}#form .h{grid-column:span 3}#form .t{grid-column:span 2}
+#form input,#form select,#form textarea{margin-top:3px;border-color:#fff;background:#fff;color:#1b1940;color-scheme:light}#form small{font-weight:400;font-size:14px;color:#d9d5ff}#form .bad{outline:3px solid #ff8f8a}
+.top button{border-color:#fff;color:#fff}.top button.sun{background:var(--sun);border-color:var(--sun);color:#1b1940}
+.bk{border:2px dashed #a9a1ee;border-radius:10px;padding:14px 16px;margin-top:16px}.bk p{margin:4px 0 10px;color:#e2dfff}.bk label.btn{border-color:#fff;color:#fff}.bk input[type=number]{width:84px;color-scheme:light;background:#fff;color:#1b1940}.bk textarea{margin-top:10px;background:#fff;color:#1b1940;color-scheme:light}
+@media(min-width:980px){.top .w{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}}
+.tt h2{color:var(--sun)}.tt>p{margin:6px 0 14px;min-height:26px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:2px solid #fff;border-radius:10px;overflow:hidden}
+#grid button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;min-height:112px;padding:12px 14px;border:0;border-radius:0;box-shadow:0 0 0 1px #8d85dc;text-align:left;font-weight:400;font-size:15px;color:#e2dfff}
+#grid b{font:700 21px/1.1 "Baloo Thambi 2",sans-serif;color:#fff}#grid i{margin-top:auto;font-style:normal;font-weight:600;color:var(--sun)}
+#grid button[aria-pressed=true]{background:var(--sun);color:#1b1940}#grid button[aria-pressed=true] :is(b,i){color:#1b1940}
+.tt .do{margin-top:16px}
+</style>
+<section class="band top"><div class="w">
+ <div><h1>School lesson creator</h1><p>Enter your lesson once. Claude writes eight kinds of material for it, ready for Word and PowerPoint.</p>
+ <form id="form" autocomplete="off">
+  <label class="t">Class<select id="cls"></select></label><label class="h" style="grid-column:span 4">Board<select id="board"></select></label>
+  <label class="h">Medium<select id="med"></select></label><label class="h">Subject<input id="subj" list="subs" placeholder="Maths"><datalist id="subs"></datalist></label>
+  <label>Book<input id="book"></label>
+  <label class="h">Chapter <small>(optional)</small><input id="chap"></label><label class="h">Topic<input id="topic" placeholder="As in the book"></label>
+  <label class="h">School name <small>(optional)</small><input id="school"></label><label class="h">Minutes in a period<input id="mins" type="number" min="20" max="120"></label>
+ </form>
+ <div class="bk"><h3>Book pages</h3><p>Attach the pages of this topic so that the material follows your book. PDF, photos or Word.</p>
+  <div class="do"><label class="btn" for="file">Choose pages</label><input type="file" id="file" multiple accept=".pdf,.docx,.txt,image/jpeg,image/png,image/webp" style="position:absolute;opacity:0;width:1px;height:1px">
+  <span id="range" class="do" hidden>Pages <input type="number" id="p1" min="1" aria-label="First page"> to <input type="number" id="p2" min="1" aria-label="Last page"></span><button type="button" id="read" class="sun" hidden>Read these pages</button></div>
+  <p id="fmsg" role="status" style="margin:10px 0 0"></p><textarea id="digest" rows="5" hidden aria-label="What was read from the book. Correct it if needed."></textarea></div></div>
+ <div class="tt"><h2>Your eight items</h2><p id="lesson"></p><div id="grid"></div>
+  <div class="do"><button type="button" id="all" class="sun">Make all eight</button><button type="button" id="zip">Download all (ZIP)</button><button type="button" id="fresh">New topic</button><button type="button" id="eg">Open the sample</button></div>
+  <label id="oldL" style="display:block;margin-top:14px;font-weight:600" hidden>Saved lessons<select id="old"></select></label></div>
+</div></section>
+
+<style>
+#view .bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;border-bottom:3px solid var(--blue);padding-bottom:14px}#view .bar>div:first-child{flex:1 1 280px}#view .bar p{color:var(--soft)}
+#parts{margin-top:14px}#parts button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+#out{margin-top:18px;max-width:860px}#edit{min-height:60vh;margin-top:18px;font:15px/1.5 ui-monospace,monospace}
+#out h2,#out h3,#out h4{margin:1.1em 0 .35em;color:var(--blue)}#out h2{font-size:25px}#out h3{font-size:21px}#out h4{font-size:18px}#out p{margin:.5em 0}.li{position:relative;padding-left:1.7em;margin:.25em 0}.li>i.b{position:absolute;left:.2em;font-style:normal;color:var(--red);font-weight:600}.l1{margin-left:1.5em}.l2{margin-left:3em}#out .opt{margin:.1em 0 .1em 1.7em}
+.eq{overflow-x:auto;text-align:center;margin:.8em 0}#out td,#out th{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}#out th{background:var(--pale)}#out pre{white-space:pre-wrap;background:var(--pale);padding:12px}
+.pic img{display:block;max-width:min(100%,560px);background:#fff;border:1px solid var(--line);border-radius:6px;margin:auto}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:1em 0}.flow span{border:2px solid var(--blue);border-radius:6px;padding:7px 12px;font-weight:600}
+.sl{border:2px solid var(--line);border-radius:8px;margin:0 0 18px;padding:0 18px 14px;overflow:hidden}#out .sl>h3{background:var(--deep);color:#fff;margin:0 -18px 12px;padding:10px 18px}#out .note{border-top:1px solid var(--line);color:var(--soft);font-size:15px;padding-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;max-width:none}.cards button{min-height:130px;text-align:center;font-size:18px;display:block;padding:14px}.cards button[aria-pressed=true]{background:var(--sun);color:#1b1940;border-color:var(--sun);font-weight:400}
+.empty{background:var(--pale);border-radius:10px;padding:22px}.empty .do{margin-top:14px}
+#steps{background:var(--pale);border-radius:10px;padding:20px 22px;margin-top:26px;max-width:860px}#steps ol{padding-left:1.3em;margin:10px 0 16px}#steps li{margin:6px 0}
+.end{background:var(--sun);color:#1b1940}.end p{font:600 clamp(18px,2vw,23px)/1.35 "Baloo Thambi 2",sans-serif}
+#job{position:fixed;inset:auto 0 0;background:#1b1940;color:#fff;z-index:5;padding:10px max(3vw,16px)}#job div{display:flex;gap:14px;align-items:center}#job p{flex:1}#job button{border-color:#fff;color:#fff}
+#msg{position:fixed;left:16px;right:16px;bottom:78px;margin:auto;width:fit-content;max-width:620px;background:#fff;color:#1b1940;border:2px solid #2f2484;padding:12px 16px;border-radius:8px;z-index:9}
+dialog{border:0;border-radius:10px;width:min(460px,92vw);background:var(--bg);color:var(--ink);padding:22px}dialog::backdrop{background:#0009}dialog .do{margin-top:18px}
+</style>
+<main class="band"><div class="w" id="view"><div class="bar"><div><h2 id="vt"></h2><p id="vs"></p></div><div class="do" id="acts"></div></div><div class="do" id="parts"></div><div id="out"></div><textarea id="edit" hidden aria-label="Edit the text"></textarea><div id="steps" hidden></div></div></main>
+<footer class="band end"><div class="w"><p>Claude can make mistakes. Compare every term, formula and answer with your textbook before you share the material. Writing uses the signed-in teacher’s own Claude account: one request for each item.</p></div></footer>
+<div id="job" hidden><div><p id="jobT" role="status"></p><button type="button" id="stop">Stop</button></div></div><div id="msg" role="status" hidden></div>
+<dialog id="ask"><p id="askT"></p><div class="do"><button type="button" class="on" id="askY">Yes</button><button type="button" id="askN">Cancel</button></div></dialog>
+<script src="logo.js"></script><script src="md.js"></script><script src="omml.js"></script><script src="office.js"></script><script src="sample.js"></script><script src="app.js"></script>
+</body></html>

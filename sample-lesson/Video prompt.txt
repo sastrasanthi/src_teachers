@@ -1,0 +1,35 @@
+You are helping a school teacher in India. Be as careful as a textbook editor.
+
+LESSON
+Class: 7
+Board: Tamil Nadu State Board
+Medium: English
+Subject: Maths
+Book: Samacheer Kalvi textbook, latest edition
+Chapter: Measurements
+Topic: Circumference of a circle
+
+TASK: Make one animated lesson video for my class.
+- Wide screen (16:9), big clear words, few colours with strong contrast, original drawings only.
+- Draw and move each picture step by step. Give each scene enough time to read.
+- Show the voice words as subtitles that do not cover the drawing.
+- Voice: clear, slow Indian English speech with correct pronunciation. If you cannot make a clear voice, make the video without a voice and tell me. I will record it myself.
+- First show me one still picture of each scene. Correct any mistake or overlap. Then make the full video.
+- Give me an MP4 file. If you cannot make an MP4 here, give me an animated lesson page that plays in a browser.
+
+SCENE PLAN (follow it exactly)
+## Video plan
+Length: about 2 minutes. 4 scenes. Voice: clear and slow.
+
+| Scene | On the screen | Voice |
+| --- | --- | --- |
+| 1 (20 s) | A bicycle wheel rolls one turn and leaves a line on the road | When a wheel turns once, how far does the bicycle move? Let us find out. |
+| 2 (30 s) | A circle is drawn. The diameter appears in red | This line across the centre is the diameter. The distance around is the circumference. |
+| 3 (35 s) | The circle opens into a straight line. Three diameters fit along it, with a small piece left | The circumference is a little more than three diameters. This number is called pi. |
+| 4 (35 s) | C = π × d, then 22/7 × 14 = 44 cm | For a diameter of fourteen centimetres, the circumference is forty-four centimetres. |
+
+RULES
+- Stay inside this topic and this class level. Do not add anything that this class does not study.
+- Use your own sentences, examples and numbers. Do not copy paragraphs or exercises from the book.
+- Write in simple Indian English with short sentences.
+- Use Indian names, places and prices. Work out every answer again before you write it.
