@@ -4,6 +4,7 @@ const TN = 'Samacheer Kalvi textbook, latest edition';
 const BOARDS = { 'Tamil Nadu State Board': TN, 'Matriculation (Tamil Nadu)': TN, 'CBSE': 'NCERT textbook, latest edition', 'ICSE / ISC': '', 'Kerala State Board': 'SCERT Kerala textbook, latest edition', 'Karnataka State Board': 'Karnataka state textbook, latest edition', 'Andhra Pradesh State Board': 'Andhra Pradesh state textbook, latest edition', 'Telangana State Board': 'Telangana state textbook, latest edition', 'Other board': '' };
 const MEDIA = ['English', 'Tamil', 'Tamil and English', 'Hindi', 'Telugu', 'Kannada', 'Malayalam'];
 const SUBS = ['Maths', 'Science', 'Social Science', 'English', 'Tamil', 'Hindi', 'EVS', 'Physics', 'Chemistry', 'Biology', 'Computer Science', 'History', 'Geography', 'Civics', 'Economics', 'Commerce', 'Accountancy'];
+const WEB = !window.claude; // on GitHub Pages Claude cannot write inside the page, so the prompt is the main action
 const F = ['cls', 'board', 'med', 'subj', 'book', 'chap', 'topic', 'school', 'mins'];
 const SPLIT = '<<<TEACHER COPY>>>';
 
@@ -88,7 +89,7 @@ function drawForm() { for (const k of F) if ($(k).value !== (S.f[k] || '')) $(k)
 const fresh = id => S.M[id] && sig(S.M[id].f) === sig(S.f);
 function drawGrid() {
   $('lesson').textContent = (S.sample ? 'Sample lesson: ' : '') + (txt(S.f.topic) ? `${txt(S.f.topic)}, Class ${S.f.cls} ${txt(S.f.subj)}` : 'Enter your topic to begin');
-  $('grid').innerHTML = ITEMS.map(it => `<button type="button" data-i="${it.id}" aria-pressed="${S.sel === it.id}"><b>${it.t}</b><span>${esc(it.d(ctx(S.f)))}</span><i>${job?.id === it.id ? 'Writing…' : fresh(it.id) ? (S.sample ? 'Short sample' : 'Ready') : S.M[it.id] ? 'Made for another topic' : 'Not made yet'}</i></button>`).join('');
+  $('grid').innerHTML = ITEMS.map(it => `<button type="button" data-i="${it.id}" aria-pressed="${S.sel === it.id}"><b>${it.t}</b><span>${esc(it.d(ctx(S.f)))}</span><i>${job?.id === it.id ? 'Writing…' : fresh(it.id) ? (S.sample ? 'Short sample' : 'Ready') : S.M[it.id] ? 'Made for another topic' : WEB ? 'Prompt ready' : 'Not made yet'}</i></button>`).join('');
   $('oldL').hidden = !kits.length; $('old').innerHTML = '<option value="">Open a saved lesson</option>' + kits.map(k => `<option value="${esc(k.id)}"${k.id === S.id ? ' selected' : ''}>${esc(`Class ${k.f.cls} ${txt(k.f.subj)}: ${txt(k.f.topic)}`)}</option>`).join('');
   $('zip').disabled = !Object.keys(S.M).length;
 }
@@ -96,12 +97,13 @@ let drawNo = 0;
 async function drawView(live) {
   const it = item(S.sel), v = S.M[S.sel], names = it.a(), no = ++drawNo;
   $('vt').textContent = it.t; $('vs').textContent = v ? `${txt(v.f.topic)}  |  ${lineOf(v.f)}` : it.d(ctx(S.f));
-  $('acts').innerHTML = live != null ? '' : `${v ? `<button type="button" class="on" data-a="dl">Download ${it.ppt ? 'PowerPoint' : 'Word'}</button><button type="button" data-a="edit">${editing ? 'Save changes' : 'Edit'}</button><button type="button" data-a="copy">Copy text</button><button type="button" data-a="make">Make again</button>` : ''}<button type="button" data-a="prompt">Copy prompt</button>`;
+  $('acts').innerHTML = live != null ? '' : `${v ? `<button type="button" class="on" data-a="dl">Download ${it.ppt ? 'PowerPoint' : 'Word'}</button><button type="button" data-a="edit">${editing ? 'Save changes' : 'Edit'}</button><button type="button" data-a="copy">Copy text</button>${WEB ? '' : '<button type="button" data-a="make">Make again</button>'}` : ''}<button type="button"${WEB ? ' class="on"' : ''} data-a="prompt">Copy prompt</button>${WEB ? '<a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a>' : ''}`;
   $('parts').hidden = !v || names.length < 2 || live != null; $('parts').innerHTML = names.map((n, i) => `<button type="button" data-p="${i}" aria-pressed="${S.part === i}">${n}</button>`).join('');
   $('edit').hidden = !editing; $('out').hidden = editing; $('steps').hidden = it.id !== 'video' || live != null;
   $('steps').innerHTML = `<h3>Make the animated video</h3><ol><li>Make the scene plan here. Check every scene and correct it with Edit.</li><li>Press <b>Copy video prompt</b>. Your scene plan is inside it.</li><li>Open Claude, start a new chat, paste the prompt and send it.</li><li>Look at the still picture of each scene. For a mistake, type the scene number and the correction.</li><li>Watch the full video once. Check the words, the numbers and the pronunciation.</li><li>Download it. If it has no voice, play it and read the voice column aloud, or record your voice with a screen recorder.</li></ol><div class="do"><button type="button" class="on" data-a="vprompt">Copy video prompt</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a></div>`;
   if (editing) return;
   const out = $('out'), md = live ?? (v && (S.part && v.ans != null ? v.ans : v.md)); out.className = '';
+  if (md == null && WEB) { out.innerHTML = `<div class="empty"><p><b>To make this item:</b> press Copy prompt, open Claude, attach your book pages, paste the prompt and send it. Check the result with your book, and then download it.</p></div>`; return; }
   if (md == null) { out.innerHTML = `<div class="empty"><p>${it.t} for this topic ${it.t.endsWith('s') ? 'are' : 'is'} not made yet.</p><div class="do"><button type="button" class="on" data-a="make">Make ${esc(it.t.toLowerCase().replace('ppt', 'PPT').replace('mcqs', 'MCQs'))} now</button></div></div>`; return; }
   if (live != null) { out.innerHTML = live ? `<pre>${esc(live.replace(/```svg[\s\S]*?(```|$)/g, '[drawing]').slice(-2500))}</pre>` : '<p>Claude is reading the lesson…</p>'; return; }
   if (/\$|\\/.test(md)) { try { await lib('mathjax'); } catch { } if (no !== drawNo) return; }
@@ -171,6 +173,7 @@ async function copy(t, ok) { try { await navigator.clipboard.writeText(t); toast
 /* ---------- events ---------- */
 const opt = (id, L) => $(id).innerHTML = L.map(x => `<option>${x}</option>`).join('');
 opt('cls', Array.from({ length: 12 }, (_, i) => i + 1)); opt('board', Object.keys(BOARDS)); opt('med', MEDIA); $('subs').innerHTML = SUBS.map(x => `<option value="${x}">`).join('');
+if (WEB) { document.querySelector('.bk').hidden = $('all').hidden = true; document.querySelector('.top h1+p').innerHTML = 'Enter your lesson once. Get a ready prompt for eight kinds of material, and paste it into Claude. <a href="user-guide.pdf" style="color:#ffd95a">Read the user guide</a>'; document.querySelector('.end p').textContent = 'Claude can make mistakes. Compare every term, formula and answer with your textbook before you share the material.'; }
 $('logo').src = DEFAULT_LOGO.url;
 $('form').onsubmit = e => e.preventDefault();
 $('form').oninput = e => { const k = e.target.id; if (!F.includes(k)) return; if (k === 'board' && (!txt(S.f.book) || Object.values(BOARDS).includes(S.f.book))) { S.f.book = BOARDS[e.target.value]; $('book').value = S.f.book; } S.f[k] = e.target.value; e.target.classList.remove('bad'); if (S.sample && sig(S.f) !== sig(SAMPLE.f)) { S.sample = false; S.M = {}; S.dig = ''; } save(); drawGrid(); if (!editing) drawView(); };
